@@ -587,7 +587,7 @@ type PlaceReview struct {
 	Aspects []PlaceReviewAspect `json:"aspects,omitempty"`
 	// AuthorName the name of the user who submitted the review. Anonymous reviews are
 	// attributed to "A Google user".
-	AuthorName string `json:"author_name,omitempty"`
+	AuthorName string `json:"author_name,omitempty" gorm:"index"`
 	// AuthorURL the URL to the user's Google+ profile, if available.
 	AuthorURL string `json:"author_url,omitempty"`
 	// AuthorPhoto the Google+ profile photo url of the user who submitted the review, if available.
@@ -595,10 +595,10 @@ type PlaceReview struct {
 	// Language an IETF language code indicating the language used in the user's review.
 	// This field contains the main language tag only, and not the secondary tag
 	// indicating country or region.
-	Language string `json:"language,omitempty"`
+	Language string `json:"language,omitempty" gorm:"index"`
 	// Rating the user's overall rating for this place. This is a whole number, ranging
 	// from 1 to 5.
-	Rating int `json:"rating,omitempty"`
+	Rating int `json:"rating,omitempty" gorm:"index"`
 	// RelativeTimeDescription the time that the review was submitted in text, relative
 	// to the current time.
 	RelativeTimeDescription string `json:"relative_time_description,omitempty"`
@@ -608,7 +608,7 @@ type PlaceReview struct {
 	Text string `json:"text,omitempty"`
 	// Time the time that the review was submitted, measured in the number of seconds
 	// since since midnight, January 1, 1970 UTC.
-	Time int `json:"time,omitempty"` // TODO(samthor): convert this to a real time.Time
+	Time int `json:"time,omitempty" gorm:"index"` // TODO(samthor): convert this to a real time.Time
 }
 
 // PlaceReviewAspect provides a rating of a single attribute of the establishment.
