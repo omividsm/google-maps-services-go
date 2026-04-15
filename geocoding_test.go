@@ -400,6 +400,30 @@ func TestGeocodingEmptyRequest(t *testing.T) {
 	}
 }
 
+func TestGeocodingWithAddressDescriptorRejectsForwardGeocode(t *testing.T) {
+	c, _ := NewClient(WithAPIKey(apiKey))
+	r := &GeocodingRequest{
+		Address:                 "1600 Amphitheatre Parkway, Mountain View, CA",
+		EnableAddressDescriptor: true,
+	}
+
+	if _, err := c.Geocode(context.Background(), r); err == nil {
+		t.Errorf("EnableAddressDescriptor on forward geocoding should return error")
+	}
+}
+
+func TestReverseGeocodingAddressDescriptorRequiresLatLng(t *testing.T) {
+	c, _ := NewClient(WithAPIKey(apiKey))
+	r := &GeocodingRequest{
+		PlaceID:                 "ChIJ2eUgeAK6j4ARbn5u_wAGqWA",
+		EnableAddressDescriptor: true,
+	}
+
+	if _, err := c.ReverseGeocode(context.Background(), r); err == nil {
+		t.Errorf("EnableAddressDescriptor without LatLng should return error")
+	}
+}
+
 func TestGeocodingWithCancelledContext(t *testing.T) {
 	c, _ := NewClient(WithAPIKey(apiKey))
 	r := &GeocodingRequest{

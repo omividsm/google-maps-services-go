@@ -37,6 +37,10 @@ func (c *Client) Geocode(ctx context.Context, r *GeocodingRequest) (GeocodingRes
 		return GeocodingResponse{}, errors.New("maps: address, components and LatLng are all missing")
 	}
 
+	if r.EnableAddressDescriptor {
+		return GeocodingResponse{}, errors.New("maps: EnableAddressDescriptor is not supported for forward geocoding")
+	}
+
 	var response struct {
 		Results []GeocodingResult `json:"results"`
 		commonResponse
@@ -58,6 +62,10 @@ func (c *Client) ReverseGeocode(ctx context.Context, r *GeocodingRequest) (Geoco
 	// Since Geocode() does not allow a nil LatLng, whereas it is allowed here
 	if r.LatLng == nil && r.PlaceID == "" {
 		return GeocodingResponse{}, errors.New("maps: LatLng and PlaceID are both missing")
+	}
+
+	if r.EnableAddressDescriptor && r.LatLng == nil {
+		return GeocodingResponse{}, errors.New("maps: EnableAddressDescriptor requires LatLng for reverse geocoding")
 	}
 
 	var response struct {
@@ -119,7 +127,7 @@ func (r *GeocodingRequest) params() url.Values {
 	if r.Language != "" {
 		q.Set("language", r.Language)
 	}
-	if r.EnableAddressDescriptor == true {
+	if r.EnableAddressDescriptor {
 		q.Set("enable_address_descriptor", "true")
 	}
 
@@ -179,7 +187,8 @@ type GeocodingRequest struct {
 	// Language is the language in which to return results. Optional.
 	Language string
 
-	// Language is the language in which to return results. Optional.
+	// EnableAddressDescriptor enables the address descriptor in the response.
+	// Only supported for reverse geocoding requests that include a LatLng.
 	EnableAddressDescriptor bool
 
 	// Custom allows passing through custom parameters to the Geocoding back end.
@@ -192,7 +201,7 @@ type GeocodingRequest struct {
 type GeocodingResponse struct {
 	// Results is the Geocoding results
 	Results []GeocodingResult
-	// The Address Descriptor for the target in the reverse geocoding requeest
+	// The Address Descriptor for the target in the reverse geocoding request
 	AddressDescriptor AddressDescriptor
 }
 
